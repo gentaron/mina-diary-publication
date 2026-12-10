@@ -1,23 +1,21 @@
-# aiblogmaker
+# ミナ・エウレカ 日誌の配信資料
 
-> A CSS project by gentaron
+## 対象
 
-## Overview
+ミナ・エウレカの日誌を掲載する Jekyll サイトです。記事生成用の Python スクリプトと参照記録を収録します。
 
-This is a CSS project. Please see the source code for details.
+## 構成
 
-## Tech Stack
+_posts/ は配信記事、scripts/ は生成処理です。既存の依存定義は Gemfile と requirements.txt にあります。
 
-- Language: CSS, JSON, Python, Markdown, HTML, YAML
-- Architecture: flat
+## ローカル確認
 
-## Getting Started
-
-```bash
-git clone https://github.com/gentaron/aiblogmaker.git
-cd aiblogmaker
+```sh
+bundle install
+bundle exec jekyll serve
 ```
+生成処理は配信と分けて管理します。
 
-## License
+## ライセンス
 
-MIT
+[MIT ライセンス](LICENSE)を参照してください。
