@@ -30,6 +30,15 @@ if os.path.exists(_env_path):
 
 GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "")
 
+# 使用モデル（先頭から順に試す）。GEMINI_MODELS 環境変数でカンマ区切り上書き可能。
+# gemini-2.0-flash / 2.5 系は廃止・新規ユーザー利用不可のため *-latest エイリアスを使う。
+GEMINI_MODELS = [
+    m.strip()
+    for m in os.environ.get("GEMINI_MODELS", "gemini-flash-latest,gemini-flash-lite-latest").split(",")
+    if m.strip()
+]
+MAX_OUTPUT_TOKENS = 8192  # 思考モデルは思考分もトークンを消費するため余裕を持たせる
+
 # リトライ設定
 MAX_RETRIES = 3
 MAX_RATE_LIMIT_RETRIES = 6  # 429 レート制限時は最大6回リトライ
@@ -99,7 +108,11 @@ def _get_client() -> genai.Client:
             "ローカル: export GEMINI_API_KEY='your-key' を実行してください。\n"
             "無料キー取得: https://aistudio.google.com/apikey"
         )
-    _gemini_client = genai.Client(api_key=GEMINI_API_KEY)
+    # *-latest エイリアスは v1beta にのみ存在するため API バージョンを固定する
+    _gemini_client = genai.Client(
+        api_key=GEMINI_API_KEY,
+        http_options=genai_types.HttpOptions(api_version="v1beta"),
+    )
     print("[Gemini] Client initialized (google-genai SDK)")
     return _gemini_client
 
@@ -112,10 +125,33 @@ def _parse_retry_delay(error_msg: str) -> int | None:
     return None
 
 
+def _is_model_unavailable(error_msg: str) -> bool:
+    """モデル自体が使えない（廃止・無料枠ゼロ）エラーか。リトライしても無駄なので次のモデルへ。"""
+    return (
+        "404" in error_msg
+        or "NOT_FOUND" in error_msg
+        or "no longer available" in error_msg
+        or "limit: 0" in error_msg
+    )
+
+
 def _call_gemini(prompt: str, temperature: float = 0.8, agent_name: str = "Agent") -> str:
+    """GEMINI_MODELS を順に試す。廃止・無料枠ゼロのモデルは即座にスキップする。"""
+    last_error: Exception | None = None
+    for model in GEMINI_MODELS:
+        try:
+            return _call_gemini_model(model, prompt, temperature, agent_name)
+        except Exception as e:  # noqa: BLE001
+            if not _is_model_unavailable(str(e)):
+                raise
+            print(f"[{agent_name}] Model {model} unavailable, trying next model...")
+            last_error = e
+    raise RuntimeError(f"[{agent_name}] No usable Gemini model in {GEMINI_MODELS}") from last_error
+
+
+def _call_gemini_model(model: str, prompt: str, temperature: float, agent_name: str) -> str:
     """
-    Gemini API を呼び出す（自動リトライ + 指数バックオフ付き）。
-    無料枠: 15 RPM / 1,500 RPD なので余裕があるが、一時的エラーに対応。
+    指定モデルで Gemini API を呼び出す（自動リトライ + 指数バックオフ付き）。
     429 レート制限時は Google 推奨の待ち時間を尊重し、最大6回リトライする。
     """
     client = _get_client()
@@ -125,13 +161,13 @@ def _call_gemini(prompt: str, temperature: float = 0.8, agent_name: str = "Agent
     while attempt < MAX_RETRIES:
         attempt += 1
         try:
-            print(f"[{agent_name}] Gemini API call (attempt {attempt + rate_limit_retries})...")
+            print(f"[{agent_name}] Gemini API call ({model}, attempt {attempt + rate_limit_retries})...")
             response = client.models.generate_content(
-                model="gemini-2.0-flash",
+                model=model,
                 contents=prompt,
                 config=genai_types.GenerateContentConfig(
                     temperature=temperature,
-                    max_output_tokens=4096,
+                    max_output_tokens=MAX_OUTPUT_TOKENS,
                 ),
             )
             text = response.text
@@ -142,7 +178,11 @@ def _call_gemini(prompt: str, temperature: float = 0.8, agent_name: str = "Agent
 
         except Exception as e:
             error_msg = str(e)
-            print(f"[{agent_name}] API error (attempt {attempt + rate_limit_retries}): {error_msg}")
+            print(f"[{agent_name}] API error (attempt {attempt + rate_limit_retries}): {error_msg[:300]}")
+
+            # モデル廃止・無料枠ゼロはリトライ不要 → 呼び出し元で次のモデルへ
+            if _is_model_unavailable(error_msg):
+                raise
 
             # 429 Rate Limit → Google 推奨の待ち時間を使って長めにリトライ
             if "429" in error_msg or "RESOURCE_EXHAUSTED" in error_msg:
