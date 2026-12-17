@@ -16,5 +16,24 @@
     "reference_title": "【AIed OS】Linux Foundationの下に集まった4つの超新星。AI時代のOSは、すでに生まれ始めているのか？",
     "quality_score": 96,
     "generated_at": "2026-12-17T08:46:54.840982+09:00"
+  },
+  {
+    "title": "手元の小さなマシンを繋いで「秘密基地AI」を作ってみた。ひとつの巨大な神様より、小さな知性のオーケストラが面白いかも",
+    "topic": "手元の小さなマシンたちを束ねて、小さな秘密基地のような分散AIを動かしてみた話",
+    "category": "AI・生成AI",
+    "tags": [
+      "分散AI",
+      "ローカルLLM",
+      "エッジAI",
+      "生成AI",
+      "DIY",
+      "テクノロジー",
+      "思考実験"
+    ],
+    "filename": "2026-12-17-diy-distributed-small-ai-orchestra.md",
+    "reference_id": "196379600",
+    "reference_title": "【開発日記】分散型AIシステムを構築する。Agentic Architectureの9層と、無料計算資源を束ねる実験",
+    "quality_score": 96,
+    "generated_at": "2026-12-17T13:50:59.730436+09:00"
   }
 ]
