@@ -3,7 +3,7 @@
 メイン生成パイプライン
 クローラー → CEO Agent → SEO Agent → Writer Agent → Editor Agent → 記事出力
 
-このスクリプトは GitHub Actions から2時間ごとに実行される。
+このスクリプトは GitHub Actions から1日1回実行される。
 """
 
 import json
