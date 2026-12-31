@@ -410,5 +410,24 @@
     "reference_title": "【AI業務効率化】ブログ261本の広告削除がその日で完了｜やったのは指示とコピペ｜AIがこなす作業の長さは4.3か月で2倍",
     "quality_score": 96,
     "generated_at": "2026-12-30T13:59:33.957688+09:00"
+  },
+  {
+    "title": "AIに「お財布」を持たせてみた日。HTTP 402とマシン同士が小銭を払い合う未来の話",
+    "topic": "AIに「お財布」を持たせてみた日――眠っていたHTTP 402と、マシン同士が小銭を払い合う未来",
+    "category": "Web3・クリプト",
+    "tags": [
+      "生成AI",
+      "Web3",
+      "HTTP402",
+      "AIエージェント",
+      "暗号資産",
+      "自律経済",
+      "GenesisVault"
+    ],
+    "filename": "2026-12-31-ai-gets-a-wallet-http-402-machine-economy.md",
+    "reference_id": "201166744",
+    "reference_title": "x402を実装してみる｜AIエージェントがAPIを利用し、決済する未来に向けて",
+    "quality_score": 98,
+    "generated_at": "2026-12-31T16:59:35.074808+09:00"
   }
 ]
